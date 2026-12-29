@@ -1,0 +1,209 @@
+╔════════════════════════════════════════════════════════════╗
+║                                                            ║
+║          HOW TO GET LIVE READINGS IN DASHBOARD            ║
+║                                                            ║
+╚════════════════════════════════════════════════════════════╝
+
+
+🎯 TWO OPTIONS:
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+
+OPTION 1: TESTING WITHOUT HARDWARE (Easiest)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Send simulated sensor data:
+
+    .\test_reading.ps1
+
+Send multiple readings:
+
+    .\test_reading.ps1 -Count 10 -Interval 2
+
+Send random data continuously:
+
+    .\test_reading.ps1 -Count 100 -Random
+
+✓ Dashboard updates automatically every 4 seconds!
+
+
+OPTION 2: REAL ESP32 HARDWARE
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+📦 What You Need:
+  - ESP32 board
+  - DHT11 sensor (temperature/humidity)
+  - Soil moisture sensor
+  - HC-SR04 distance sensor
+  - Breadboard & jumper wires
+  - USB cable
+
+
+🔌 STEP 1: Wire the Sensors
+────────────────────────────────────────────────────────────
+
+ESP32         →    Sensor
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+DHT11:
+  3.3V        →    VCC
+  GND         →    GND
+  GPIO 4      →    DATA
+
+Soil Moisture:
+  3.3V        →    VCC
+  GND         →    GND
+  GPIO 34     →    AOUT
+
+HC-SR04:
+  5V          →    VCC
+  GND         →    GND
+  GPIO 5      →    TRIG
+  GPIO 18     →    ECHO
+
+
+💻 STEP 2: Install Arduino IDE
+────────────────────────────────────────────────────────────
+
+1. Download: https://www.arduino.cc/en/software
+2. Install ESP32 board support
+3. Install DHT sensor library
+
+(See HARDWARE_SETUP_GUIDE.md for detailed instructions)
+
+
+📝 STEP 3: Configure Firmware
+────────────────────────────────────────────────────────────
+
+Open: firmware/plantrover_esp32.ino
+
+Update these lines:
+
+    const char* WIFI_SSID = "YourWiFiName";
+    const char* WIFI_PASSWORD = "YourPassword";
+    const char* API_ENDPOINT = "http://10.2.13.179:8000/api/readings";
+                                       ^^^^^^^^^^
+                                    Your laptop IP
+
+
+Find your laptop IP:
+
+    ipconfig
+
+Look for "IPv4 Address"
+
+
+🔧 STEP 4: Upload to ESP32
+────────────────────────────────────────────────────────────
+
+1. Connect ESP32 via USB
+2. Select board: Tools → Board → ESP32 Dev Module
+3. Select port: Tools → Port → COM#
+4. Click Upload (→)
+5. Wait for "Hard resetting via RTS pin..."
+
+
+📡 STEP 5: Verify It Works
+────────────────────────────────────────────────────────────
+
+Open Serial Monitor (Tools → Serial Monitor)
+Set baud rate: 115200
+
+You should see:
+
+    ✓ WiFi Connected!
+    ESP32 IP Address: 192.168.1.X
+    
+    --- Sensor Readings ---
+    Temperature: 28.5°C
+    Humidity: 65%
+    Soil Moisture: 62%
+    Distance: 25.3 cm
+    
+    Sending to backend...
+    ✓ HTTP Response Code: 200    ← SUCCESS!
+
+
+🎯 STEP 6: Watch Dashboard
+────────────────────────────────────────────────────────────
+
+Open: http://localhost:3000
+
+You'll see:
+  ✓ Metric cards update with real values
+  ✓ Trend chart shows new data points
+  ✓ Table adds new rows every 10 seconds
+  ✓ Source shows "esp32"
+
+
+🐛 TROUBLESHOOTING:
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+"WiFi not connecting"
+  → Check SSID/password
+  → Use 2.4GHz WiFi (ESP32 doesn't support 5GHz)
+  → Move closer to router
+
+"HTTP Error: -1"
+  → Check backend is running
+  → Verify laptop IP in firmware
+  → Run: .\setup_firewall.ps1 (as Admin)
+  → Ensure both on same WiFi network
+
+"Sensor reads 0 or NaN"
+  → Check wiring
+  → Verify power connections
+  → DHT11 needs 2-3 second warmup
+
+"Dashboard not updating"
+  → Wait 10-14 seconds (refresh cycle)
+  → Check Serial Monitor shows "200 OK"
+  → Refresh browser page
+
+
+📊 TIMING:
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+ESP32 sends data:     Every 10 seconds
+Dashboard refreshes:  Every 4 seconds
+Max wait for update:  14 seconds
+
+
+🎯 QUICK REFERENCE:
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Test with mock data:
+    .\test_reading.ps1 -Count 10
+
+Check system status:
+    .\check_status_simple.ps1
+
+Configure firewall:
+    .\setup_firewall.ps1  # Run as Admin
+
+Find laptop IP:
+    ipconfig
+
+Your current IP:
+    10.2.13.179
+
+
+📚 DETAILED GUIDES:
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Complete hardware setup:
+    HARDWARE_SETUP_GUIDE.md
+
+Firmware documentation:
+    firmware/README.md
+
+Testing procedures:
+    TESTING.md
+
+
+════════════════════════════════════════════════════════════
+
+TL;DR - For testing: .\test_reading.ps1
+        For real data: See HARDWARE_SETUP_GUIDE.md
+
+════════════════════════════════════════════════════════════

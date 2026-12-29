@@ -1,0 +1,11 @@
+fastapi==0.115.6
+uvicorn[standard]==0.34.0
+pydantic==2.10.4
+python-multipart==0.0.9
+pillow
+numpy
+opencv-python
+
+# Trained tomato disease classifier
+torch>=2.2,<2.7
+torchvision>=0.17,<0.22

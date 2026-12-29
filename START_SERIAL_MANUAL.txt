@@ -1,0 +1,126 @@
+╔════════════════════════════════════════════════════════════╗
+║                                                            ║
+║          MANUAL START - SERIAL BRIDGE METHOD               ║
+║                                                            ║
+╚════════════════════════════════════════════════════════════╝
+
+
+⚡ IF SCRIPT DOESN'T WORK, USE THIS MANUAL METHOD:
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+
+📋 STEP 1: START BACKEND (Terminal 1)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Open PowerShell Terminal #1 and run:
+
+cd backend
+.\.venv\Scripts\Activate.ps1
+uvicorn app.main:app --reload --host 0.0.0.0
+
+WAIT FOR: "Application startup complete."
+
+✓ Backend running at: http://127.0.0.1:8000
+
+
+📋 STEP 2: START SERIAL BRIDGE (Terminal 2)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Open NEW PowerShell Terminal #2 and run:
+
+cd backend
+.\.venv\Scripts\Activate.ps1
+
+# First time only - install pyserial:
+pip install pyserial
+
+# Then start the bridge:
+python serial_bridge.py
+
+WAIT FOR: "✓ Connected to COM15!"
+
+✓ Serial bridge is forwarding data to API
+
+
+📋 STEP 3: START FRONTEND (Terminal 3)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Open NEW PowerShell Terminal #3 and run:
+
+cd frontend
+npm run dev
+
+WAIT FOR: "✓ Ready in 8.1s"
+
+✓ Dashboard running at: http://localhost:3000
+
+
+📋 STEP 4: OPEN DASHBOARD
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Open browser: http://localhost:3000
+
+CONNECT ESP32 VIA USB
+
+Watch live data appear!
+
+
+✅ WHAT YOU'LL SEE:
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Terminal 1 (Backend):
+  INFO: Uvicorn running on http://0.0.0.0:8000
+  INFO: Application startup complete.
+
+Terminal 2 (Serial Bridge):
+  ✓ Connected to COM15!
+  ✓ Dashboard response: 200
+  Temperature: 28.5°C | Humidity: 70% | ...
+
+Terminal 3 (Frontend):
+  ▲ Next.js 14.2.24
+  ✓ Ready in 8.1s
+
+Dashboard:
+  Soil Moisture: 62%     [updating]
+  Temperature: 28.5°C    [updating]
+  Humidity: 70%          [updating]
+  Distance: 25.3cm       [updating]
+
+
+🔧 TROUBLESHOOTING SCRIPT:
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+If .\start_serial.ps1 doesn't work, try:
+
+1. Run with full path:
+   & 'X:\PlantRover_AI_IST_Navigation_Fix\PlantRover_AI_Fresh_Project\start_serial.ps1'
+
+2. Run with PowerShell:
+   powershell -ExecutionPolicy Bypass -File .\start_serial.ps1
+
+3. Use the simpler script:
+   .\start.ps1
+   Then manually start serial bridge in separate terminal
+
+4. Use this manual method above
+
+
+🎯 QUICK COPY-PASTE:
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Terminal 1:
+cd backend; .\.venv\Scripts\Activate.ps1; uvicorn app.main:app --reload --host 0.0.0.0
+
+Terminal 2:
+cd backend; .\.venv\Scripts\Activate.ps1; pip install pyserial; python serial_bridge.py
+
+Terminal 3:
+cd frontend; npm run dev
+
+
+════════════════════════════════════════════════════════════
+
+TIP: Keep all 3 terminals open while using the system
+
+════════════════════════════════════════════════════════════
